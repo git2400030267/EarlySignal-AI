@@ -95,7 +95,7 @@ export function AlertsPage({
             </button>)}
             {!filtered.length && <div className="empty-state inbox-empty"><span className="empty-icon"><Icon name={filter === 'all' ? 'check' : 'search'} /></span><strong>{filter === 'all' ? 'No alerts yet' : `No ${filter.replaceAll('_', ' ')} alerts`}</strong><p>{filter === 'all' ? 'Run a signal scan to check available student engagement data.' : 'Try viewing a different status filter.'}</p>{filter === 'all' && canReview && <button className="text-button" onClick={runScan}>Run a signal scan <Icon name="arrow" size={15} /></button>}</div>}
           </div>
-          <div className="inbox-foot"><span className="live-dot" /> Connected to the EarlySignal API</div>
+          <div className="inbox-foot"><span className="live-dot" /> Synthetic demo alerts · saved in this browser</div>
         </section>
 
         <section className="panel alert-detail-panel" aria-live="polite">

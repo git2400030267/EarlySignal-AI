@@ -76,7 +76,7 @@ export function CasesPage({
   return (
     <div className="page-stack">
       <div className="page-heading-row"><div><p className="eyebrow">HUMAN-LED FOLLOW-UP</p><h1>Support case management</h1><p className="page-subtitle">Coordinate follow-up, document outcomes, and keep a clear audit history.</p></div><div className="record-count"><strong>{cases.length}</strong><span>support cases</span></div></div>
-      <div className="simulation-banner"><span className="integration-orb small-orb"><Icon name="briefcase" size={17} /></span><div><strong>Local ServiceNow simulation</strong><p>Cases are stored in the local database. No external ServiceNow instance is connected.</p></div><span className="integration-tag">SIMULATED</span></div>
+      <div className="simulation-banner"><span className="integration-orb small-orb"><Icon name="briefcase" size={17} /></span><div><strong>Synthetic frontend case simulation</strong><p>Demo cases and updates are saved in this browser. No backend or external ServiceNow instance is contacted.</p></div><span className="integration-tag">SYNTHETIC DEMO</span></div>
       {error && <div className="inline-error" role="alert"><Icon name="close" size={16} />{error}</div>}
 
       <div className="case-workspace">

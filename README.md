@@ -56,24 +56,13 @@ npm.cmd run test:dashboard
 
 Support cases use the clearly labelled local ServiceNow simulation by default. No ServiceNow instance is contacted by this prototype.
 
-## Public deployment (Vercel + Render)
+## Frontend-only hackathon demo (Vercel)
 
-Deployment configuration is prepared in `frontend/vercel.json` and the repository-root `render.yaml`. This workspace has no Git remote or linked Vercel/Render account, so these manifests still need to be connected to a hosted Git repository and the resulting public URLs must be verified after account setup.
+The frontend can run as a self-contained demo with no backend service. Its demo mode is enabled by default and can be made explicit in Vercel with `VITE_DEMO_MODE=true`. The frontend uses bundled fictional student and engagement records; review decisions, alerts, and case updates are stored in the visitor's browser. No ServiceNow instance is contacted.
 
-### Render API
+1. Import the GitHub repository into Vercel and set the project Root Directory to `frontend`.
+2. Use `npm run build` as the build command and `dist` as the output directory. `frontend/vercel.json` rewrites direct routes such as `/demo` and `/app` to the React application.
+3. Set `VITE_DEMO_MODE=true` for Production and Preview. Leave `VITE_API_BASE_URL` unset; the demo uses no backend API.
+4. Deploy. The public overview is at `/`, the product walkthrough is at `/demo`, and the interactive workspace is at `/app`.
 
-1. Push this project to a GitHub repository. The root `.gitignore` excludes local `.env` files, SQLite databases, virtual environments, and build output. Review `git status` before pushing; do not commit credentials or the local database.
-2. In Render, create a Blueprint from that repository and use the root `render.yaml`. It creates a Python web service, `/health` health check, and a 1 GB persistent disk mounted at `/var/data` for SQLite.
-3. The Blueprint requires a paid Starter web service because Render persistent disks are available on paid web services. The persistent SQLite database is intended for a single service instance; use a managed PostgreSQL database before scaling to multiple instances.
-4. Set `CORS_ORIGINS` to the exact HTTPS Vercel production origin, without a trailing slash (for example, `https://your-project.vercel.app`). Set distinct, random `STAFF_ADVISOR_TOKEN`, `STAFF_SUPPORT_TOKEN`, and `STAFF_ADMIN_TOKEN` values, each at least 32 characters. Enter them as Render secret environment variables. Production startup rejects the known demo tokens, short/reused tokens, wildcard CORS, and non-HTTPS origins.
-5. Confirm `GET https://<render-service>.onrender.com/health` returns `{"status":"ok","service":"EarlySignal AI API"}`. The health check verifies database connectivity.
-
-### Vercel frontend
-
-1. Import the same repository into Vercel and set the project Root Directory to `frontend`.
-2. Use `npm run build` as the build command and `dist` as the output directory. `frontend/vercel.json` configures direct-route rewrites for `/`, `/demo`, and `/app`.
-3. Add the Vercel environment variable `VITE_API_BASE_URL=https://<render-service>.onrender.com/api/v1` for Production (and Preview if needed). This value is public API configuration, not a secret. Do not put staff tokens in Vercel variables or frontend code.
-4. Redeploy after setting the API URL. Then update Render `CORS_ORIGINS` to the exact Vercel HTTPS origin and redeploy/restart the API.
-5. The public site is accessible without staff login. The `/app` staff workflow requires the corresponding Render token; share advisor/support credentials only with authorized demo staff using a secure channel.
-
-`frontend/.env.production.example` shows the API URL format. It is a placeholder only; replace it in Vercel settings. The deployment has not been made from this workspace because a Git remote and hosting account authorization are not available here.
+The frontend-only demo uses synthetic records and browser-local state. Clearing site storage resets demo actions. Backend source and Render configuration remain available for a separate future deployment, but they are not needed for this Vercel demo.

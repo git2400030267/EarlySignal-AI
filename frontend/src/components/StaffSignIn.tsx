@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { describeApiError, verifyStaff } from '../api'
+import { describeApiError, isDemoMode, verifyStaff } from '../api'
 import type { StaffIdentity } from '../types'
 import { Icon } from './Icons'
 
@@ -36,7 +36,8 @@ export function StaffSignIn({ onSignedIn }: { onSignedIn: (token: string, identi
       <div className="auth-card">
         <div className="auth-eyebrow">STAFF WORKSPACE</div>
         <h2>Welcome back</h2>
-        <p className="auth-copy">Sign in with your assigned staff access token.</p>
+        <p className="auth-copy">{isDemoMode ? 'Explore the interactive workspace with synthetic demo data.' : 'Sign in with your assigned staff access token.'}</p>
+        {isDemoMode ? <button className="button button-primary auth-submit" onClick={async () => onSignedIn('synthetic-demo-session', await verifyStaff('synthetic-demo-session'))}>Enter synthetic demo workspace <Icon name="arrow" size={16} /></button> :
         <form onSubmit={submit} className="auth-form">
           <label htmlFor="staff-token">Staff access token</label>
           <input
@@ -54,7 +55,8 @@ export function StaffSignIn({ onSignedIn }: { onSignedIn: (token: string, identi
             {!loading && <Icon name="arrow" size={16} />}
           </button>
         </form>
-        <div className="auth-footnote"><Icon name="shield" size={15} /> Staff role is verified by the API. Token stays in this browser session.</div>
+        }
+        <div className="auth-footnote"><Icon name="shield" size={15} /> {isDemoMode ? 'Synthetic fictional records only. No backend connection is used.' : 'Staff role is verified by the API. Token stays in this browser session.'}</div>
       </div>
       </div>
       <div className="auth-rail"><span>Confidential review</span><span>·</span><span>Synthetic records only</span><span>·</span><span>EarlySignal AI</span></div>

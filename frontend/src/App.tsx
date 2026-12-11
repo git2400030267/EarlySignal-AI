@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { describeApiError, getAlerts, getCases, getIntegrationStatus, getStudents, isUnauthorized, verifyStaff } from './api'
+import { describeApiError, getAlerts, getCases, getIntegrationStatus, getStudents, isDemoMode, isUnauthorized, verifyStaff } from './api'
 import { Icon } from './components/Icons'
 import { StaffSignIn } from './components/StaffSignIn'
 import { AlertsPage } from './pages/AlertsPage'
@@ -26,6 +26,7 @@ const navItems: { key: Page; label: string; icon: 'grid' | 'users' | 'pulse' | '
 ]
 
 function readSession(): StaffSession | null {
+  if (isDemoMode) return { token: 'synthetic-demo-session', identity: { identity: 'demo-advisor', role: 'admin' } }
   try {
     const stored = sessionStorage.getItem('earlysig.staff-session')
     return stored ? JSON.parse(stored) as StaffSession : null
@@ -133,9 +134,10 @@ function App() {
         <header className="topbar">
           <button className="mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
           <div className="topbar-title"><span>{copy.eyebrow}</span><strong>{copy.title}</strong></div>
-          <div className="topbar-actions"><span className="api-status"><i /> API connected</span><button className="icon-button" onClick={() => void refresh().then(() => setToast('Data refreshed from the API.')).catch(() => undefined)} aria-label="Refresh data"><Icon name="refresh" size={17} /></button><div className="topbar-avatar" title={session.identity.identity}>{initials}</div></div>
+          <div className="topbar-actions"><span className="api-status"><i /> {isDemoMode ? 'Synthetic demo data' : 'API connected'}</span><button className="icon-button" onClick={() => void refresh().then(() => setToast(isDemoMode ? 'Synthetic demo data refreshed.' : 'Data refreshed from the API.')).catch(() => undefined)} aria-label="Refresh data"><Icon name="refresh" size={17} /></button><div className="topbar-avatar" title={session.identity.identity}>{initials}</div></div>
         </header>
         {dataError && <div className="global-error" role="alert"><Icon name="close" size={16} /><span>{dataError}</span><button className="text-button" onClick={() => void refresh()}>Retry</button></div>}
+        {isDemoMode && <div className="notice-bar notice-bar-soft demo-mode-banner"><span className="notice-icon"><Icon name="info" size={16} /></span><p><strong>Frontend demo mode.</strong> All student, alert, engagement, and case records are synthetic and stored in this browser. No backend or ServiceNow instance is contacted.</p></div>}
         <div className="page-content">
           {page === 'dashboard' && <DashboardPage students={students} alerts={alerts} cases={cases} identity={session.identity} integration={integration} token={session.token} onRefresh={refresh} onSuccess={setToast} onGoAlerts={() => { setFocusedAlertId(null); setPage('alerts') }} onGoCases={() => setPage('cases')} onOpenAlert={(alertId) => { setFocusedAlertId(alertId); setPage('alerts') }} />}
           {page === 'students' && <StudentsPage students={students} />}

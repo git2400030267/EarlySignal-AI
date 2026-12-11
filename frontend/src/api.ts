@@ -11,9 +11,12 @@ import type {
   SupportCase,
   SupportCaseDetail,
 } from './types'
+import * as demo from './demoStore'
+
+export const isDemoMode = import.meta.env.VITE_DEMO_MODE !== 'false'
 
 const api = axios.create({
-  baseURL: import.meta.env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 10000,
 })
 
@@ -23,30 +26,36 @@ export function setApiBaseUrl(baseUrl: string) {
 
 export const staffConfig = (token: string) => ({ headers: { 'X-Staff-Token': token } })
 
-export const verifyStaff = async (token: string) =>
-  (await api.get<StaffIdentity>('/staff/me', staffConfig(token))).data
+export const verifyStaff = async (token: string) => isDemoMode
+  ? demo.verifyDemoStaff(token)
+  : (await api.get<StaffIdentity>('/staff/me', staffConfig(token))).data
 
-export const getStudents = async () => (await api.get<Student[]>('/students')).data
+export const getStudents = async () => isDemoMode ? demo.getDemoStudents() : (await api.get<Student[]>('/students')).data
 
-export const getStudent = async (id: number) =>
-  (await api.get<StudentDetail>(`/students/${id}/engagement`)).data
+export const getStudent = async (id: number) => isDemoMode
+  ? demo.getDemoStudent(id)
+  : (await api.get<StudentDetail>(`/students/${id}/engagement`)).data
 
-export const getAlerts = async (token: string) =>
-  (await api.get<AlertRecord[]>('/alerts', staffConfig(token))).data
+export const getAlerts = async (token: string) => isDemoMode
+  ? demo.getDemoAlerts(token)
+  : (await api.get<AlertRecord[]>('/alerts', staffConfig(token))).data
 
-export const getAlert = async (token: string, id: string) =>
-  (await api.get<AlertRecord>(`/alerts/${id}`, staffConfig(token))).data
+export const getAlert = async (token: string, id: string) => isDemoMode
+  ? demo.getDemoAlert(token, id)
+  : (await api.get<AlertRecord>(`/alerts/${id}`, staffConfig(token))).data
 
-export const generateAlerts = async (token: string) =>
-  (await api.post<AlertGenerationResult>('/alerts/generate', {}, staffConfig(token))).data
+export const generateAlerts = async (token: string) => isDemoMode
+  ? demo.generateDemoAlerts(token)
+  : (await api.post<AlertGenerationResult>('/alerts/generate', {}, staffConfig(token))).data
 
 export const reviewAlert = async (
   token: string,
   id: string,
   decision: 'approve' | 'dismiss',
   note: string,
-) =>
-  (
+) => isDemoMode
+  ? demo.reviewDemoAlert(token, id, decision, note)
+  : (
     await api.post<AlertReviewResult>(
       `/alerts/${id}/${decision}`,
       { note },
@@ -54,11 +63,13 @@ export const reviewAlert = async (
     )
   ).data
 
-export const getCases = async (token: string) =>
-  (await api.get<SupportCase[]>('/cases', staffConfig(token))).data
+export const getCases = async (token: string) => isDemoMode
+  ? demo.getDemoCases(token)
+  : (await api.get<SupportCase[]>('/cases', staffConfig(token))).data
 
-export const getCase = async (token: string, ref: string) =>
-  (await api.get<SupportCaseDetail>(`/cases/${ref}`, staffConfig(token))).data
+export const getCase = async (token: string, ref: string) => isDemoMode
+  ? demo.getDemoCase(token, ref)
+  : (await api.get<SupportCaseDetail>(`/cases/${ref}`, staffConfig(token))).data
 
 export const updateCase = async (
   token: string,
@@ -66,8 +77,9 @@ export const updateCase = async (
   status: CaseStatus,
   note: string,
   outcome?: string,
-) =>
-  (
+) => isDemoMode
+  ? demo.updateDemoCase(token, ref, status, note, outcome)
+  : (
     await api.patch<SupportCaseDetail>(
       `/cases/${ref}`,
       { status, note, outcome: outcome || null },
@@ -75,8 +87,9 @@ export const updateCase = async (
     )
   ).data
 
-export const getIntegrationStatus = async () =>
-  (await api.get<IntegrationStatus>('/integration/case-management')).data
+export const getIntegrationStatus = async () => isDemoMode
+  ? demo.getDemoIntegrationStatus()
+  : (await api.get<IntegrationStatus>('/integration/case-management')).data
 
 export function describeApiError(error: unknown) {
   if (axios.isAxiosError(error)) {
