@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: earlysignal-ai-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    disk:
+      name: earlysignal-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////var/data/earlysig.db
+      - key: SEED_DEMO_SCENARIOS
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: STAFF_ADVISOR_TOKEN
+        sync: false
+      - key: STAFF_SUPPORT_TOKEN
+        sync: false
+      - key: STAFF_ADMIN_TOKEN
+        sync: false
